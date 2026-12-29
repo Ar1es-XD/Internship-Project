@@ -50,3 +50,23 @@ class Token:
     value: str
     line: int
     col: int
+
+
+class LexerError(Exception):
+    def __init__(self, filename: str, line: int, col: int, source_line: str, message: str, hint: str):
+        self.filename = filename
+        self.line = line
+        self.col = col
+        self.source_line = source_line
+        self.message = message
+        self.hint = hint
+        super().__init__(self.format())
+
+    def format(self) -> str:
+        caret = " " * (self.col - 1) + "^"
+        return (
+            f"{self.filename}, line {self.line}: {self.message}\n\n"
+            f"    {self.source_line}\n"
+            f"    {caret}\n"
+            f"{self.hint}"
+        )
