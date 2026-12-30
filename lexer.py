@@ -70,3 +70,43 @@ class LexerError(Exception):
             f"    {caret}\n"
             f"{self.hint}"
         )
+
+
+def tokenize(source: str, filename: str = "main.cpp") -> list[Token]:
+    """Scan C++ subset source text and return a list of Tokens ending with EOF."""
+    tokens: list[Token] = []
+    lines = source.splitlines()
+    i = 0
+    n = len(source)
+    line = 1
+    col = 1
+
+    def advance() -> str:
+        nonlocal i, line, col
+        ch = source[i]
+        i += 1
+        if ch == "\n":
+            line += 1
+            col = 1
+        else:
+            col += 1
+        return ch
+
+    while i < n:
+        ch = source[i]
+
+        # 1. Skip whitespace
+        if ch in " \t\r\n":
+            advance()
+            continue
+
+        # 2. Skip single-line comments: // ...
+        if ch == "/" and i + 1 < n and source[i + 1] == "/":
+            while i < n and source[i] != "\n":
+                advance()
+            continue
+
+        advance()
+
+    tokens.append(Token("EOF", "", line, col))
+    return tokens
