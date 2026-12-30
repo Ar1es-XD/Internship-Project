@@ -106,6 +106,18 @@ def tokenize(source: str, filename: str = "main.cpp") -> list[Token]:
                 advance()
             continue
 
+        # 3. Skip #include <...> boilerplate lines
+        if ch == "#" and source[i:].startswith("#include"):
+            while i < n and source[i] != "\n":
+                advance()
+            continue
+
+        # 4. Skip `using namespace std;` boilerplate
+        if source[i:].startswith("using namespace std;"):
+            for _ in range(len("using namespace std;")):
+                advance()
+            continue
+
         advance()
 
     tokens.append(Token("EOF", "", line, col))
