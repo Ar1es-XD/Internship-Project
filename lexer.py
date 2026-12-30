@@ -138,7 +138,28 @@ def tokenize(source: str, filename: str = "main.cpp") -> list[Token]:
             tokens.append(Token(kind, word, start_line, start_col))
             continue
 
-        advance()
+        # 7. Two-character operators (must be checked before single-char)
+        if i + 1 < n and source[i : i + 2] in TWO_CHAR_TOKENS:
+            op = advance() + advance()
+            tokens.append(Token(TWO_CHAR_TOKENS[op], op, start_line, start_col))
+            continue
+
+        # 8. Single-character operators and punctuation
+        if ch in SINGLE_CHAR_TOKENS:
+            op = advance()
+            tokens.append(Token(SINGLE_CHAR_TOKENS[op], op, start_line, start_col))
+            continue
+
+        # 9. Unsupported character -> beginner-friendly diagnostic
+        src_line = lines[start_line - 1] if start_line - 1 < len(lines) else ""
+        raise LexerError(
+            filename=filename,
+            line=start_line,
+            col=start_col,
+            source_line=src_line,
+            message=f"unexpected character '{ch}' (not supported yet)",
+            hint="Only integer arithmetic, comparisons, variables, if/else, while, and cout are supported in this subset.",
+        )
 
     tokens.append(Token("EOF", "", line, col))
     return tokens
