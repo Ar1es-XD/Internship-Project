@@ -118,6 +118,26 @@ def tokenize(source: str, filename: str = "main.cpp") -> list[Token]:
                 advance()
             continue
 
+        start_line, start_col = line, col
+
+        # 5. Integer literals
+        if ch.isdigit():
+            digits = []
+            while i < n and source[i].isdigit():
+                digits.append(advance())
+            tokens.append(Token("NUMBER", "".join(digits), start_line, start_col))
+            continue
+
+        # 6. Identifiers and keywords
+        if ch.isalpha() or ch == "_":
+            chars = []
+            while i < n and (source[i].isalnum() or source[i] == "_"):
+                chars.append(advance())
+            word = "".join(chars)
+            kind = KEYWORDS.get(word, "IDENT")
+            tokens.append(Token(kind, word, start_line, start_col))
+            continue
+
         advance()
 
     tokens.append(Token("EOF", "", line, col))
