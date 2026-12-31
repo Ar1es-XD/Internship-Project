@@ -163,3 +163,23 @@ def tokenize(source: str, filename: str = "main.cpp") -> list[Token]:
 
     tokens.append(Token("EOF", "", line, col))
     return tokens
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sample = """#include <iostream>
+using namespace std;
+
+int main() {
+    int sum = 0; // accumulator
+    cout << sum << endl;
+    return 0;
+}
+"""
+        for tok in tokenize(sample, "sample.cpp"):
+            print(tok)
+    else:
+        path = sys.argv[1]
+        with open(path, "r", encoding="utf-8") as f:
+            for tok in tokenize(f.read(), path):
+                print(tok)
